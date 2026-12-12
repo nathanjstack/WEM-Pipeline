@@ -13,6 +13,7 @@ __pycache__/
 
 # Pipeline data & local state (keep raw/processed data out of Git)
 data/*
+data/
 !data/.gitkeep
 *.parquet
 *.db
