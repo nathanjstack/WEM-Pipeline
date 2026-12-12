@@ -7,13 +7,14 @@ from pipeline.bronze import load_config
 
 
 def get_engine():
-    """Connect to the Postgres container using the details in .env."""
+    """Connect to the Postgres container, using the details in .env."""
     load_dotenv()
     user = os.getenv("DB_USER")
     password = os.getenv("DB_PASSWORD")
+    host = os.getenv("DB_HOST", "localhost")
     name = os.getenv("DB_NAME")
     port = os.getenv("DB_PORT")
-    url = f"postgresql+psycopg://{user}:{password}@localhost:{port}/{name}"
+    url = f"postgresql+psycopg://{user}:{password}@{host}:{port}/{name}"
     return create_engine(url)
 
 
