@@ -1,6 +1,8 @@
 global:
   timezone_offset_hours: 8
   history_start: 2023-10-01
+  silver_dir: data/silver
+  timezone: Australia/Perth
 
 datasets:
   market_clearing_prices:
@@ -11,6 +13,8 @@ datasets:
     schedule_awst: "09:00" # file published 8:30 AM daily AWST
     refetch_closed_periods: false
     bronze_retention_days: 60
+    ts_col: dispatch_interval
+    ts_format: "%d/%m/%Y %H:%M:%S"
 
   reference_trading_price:
     url: "https://data.wa.aemo.com.au/datafiles/reference-trading-price-csv/ReferenceTradingPrice-{year}.csv"
@@ -20,29 +24,34 @@ datasets:
     schedule_awst: "09:00" # file published 8:30 AM daily AWST
     refetch_closed_periods: false
     bronze_retention_days: 60
+    ts_col: trading_interval
+    ts_format: "%d/%m/%Y %H:%M:%S"
 
   operational_demand_withdrawal:
     url: "https://data.wa.aemo.com.au/datafiles/operational-demand-withdrawal-csv/OperationalDemandWithdrawal-{year}.csv"
     period: year
     format: csv
     key: [dispatch_interval]
-    schedule_awst: "09:00" # published 8:30 AM daily AWST
+    schedule_awst: "10:30" # published 10 AM daily AWST
     bronze_retention_days: 60
+    ts_col: dispatch_interval
+    ts_format: "%d/%m/%Y %H:%M:%S"
 
   estimated_dpv_generation:
     url: "https://data.wa.aemo.com.au/datafiles/estimated-dpv-csv/distributed-pv-new-{year}.csv"
     period: year
     format: csv
     key: [dispatch_interval]
+    rename: {timestamp: dispatch_interval} # DPV uses 'timestamp' as a column name, but is done by dispatch interval, fixed.
     schedule_awst: "09:00" # published 8:30 AM daily AWST
     refetch_closed_periods: false
     bronze_retention_days: 60
+    ts_col: dispatch_interval
+    ts_format: "%d/%m/%Y %H:%M:%S"
 
   weather_perth:
     url: "https://archive-api.open-meteo.com/v1/archive"
     period: year
-    global:
-      history_start: 2023-10-01
     params:
       latitude: -31.94   # Perth Airport location data
       longitude: 115.96
@@ -63,3 +72,8 @@ datasets:
     key: [timestamp]
     schedule_awst: "09:00"
     bronze_retention_days: 60
+    weather_perth:
+    json_path: hourly
+    rename: {time: timestamp}      # Open-Meteo calls it "time"
+    ts_col: timestamp
+    key: [timestamp]               # no ts_format: its timestamps are ISO

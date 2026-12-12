@@ -66,7 +66,9 @@ def ingest(dataset_name, cfg=None, period_start=None, end=None, timeout=30, out_
     filename = f"{dataset_name}_{period_start.isoformat()}_{resolved_end.isoformat()}.{ext}"
     (out_path / filename).write_bytes(response.content)
 
-    return response
+    file_path = out_path / filename
+    file_path.write_bytes(response.content)
+    return file_path
 
 if __name__ == "__main__":
     ingest("weather_perth", period_start=date(2026, 1, 1), end=date(2026, 12, 1))
