@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Pipeline data & local state (keep raw/processed data out of Git)
+data/*
+!data/.gitkeep
+*.parquet
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# dbt / local warehouses (when you add them)
+target/
+dbt_packages/
+logs/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

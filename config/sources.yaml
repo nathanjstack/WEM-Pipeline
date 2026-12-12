@@ -1,0 +1,65 @@
+global:
+  timezone_offset_hours: 8
+  history_start: 2023-10-01
+
+datasets:
+  market_clearing_prices:
+    url: "https://data.wa.aemo.com.au/datafiles/market-clearing-prices-csv/MarketClearingPrices-{year}.csv" # handling for different years
+    period: year # validated through the website
+    format: csv
+    key: [dispatch_interval]
+    schedule_awst: "09:00" # file published 8:30 AM daily AWST
+    refetch_closed_periods: false
+    bronze_retention_days: 60
+
+  reference_trading_price:
+    url: "https://data.wa.aemo.com.au/datafiles/reference-trading-price-csv/ReferenceTradingPrice-{year}.csv"
+    period: year # validated through the website
+    format: csv
+    key: [trading_interval]
+    schedule_awst: "09:00" # file published 8:30 AM daily AWST
+    refetch_closed_periods: false
+    bronze_retention_days: 60
+
+  operational_demand_withdrawal:
+    url: "https://data.wa.aemo.com.au/datafiles/operational-demand-withdrawal-csv/OperationalDemandWithdrawal-{year}.csv"
+    period: year
+    format: csv
+    key: [dispatch_interval]
+    schedule_awst: "09:00" # published 8:30 AM daily AWST
+    bronze_retention_days: 60
+
+  estimated_dpv_generation:
+    url: "https://data.wa.aemo.com.au/datafiles/estimated-dpv-csv/distributed-pv-new-{year}.csv"
+    period: year
+    format: csv
+    key: [dispatch_interval]
+    schedule_awst: "09:00" # published 8:30 AM daily AWST
+    refetch_closed_periods: false
+    bronze_retention_days: 60
+
+  weather_perth:
+    url: "https://archive-api.open-meteo.com/v1/archive"
+    period: year
+    global:
+      history_start: 2023-10-01
+    params:
+      latitude: -31.94   # Perth Airport location data
+      longitude: 115.96
+      hourly: 
+        - temperature_2m
+        - apparent_temperature
+        - wind_speed_100m
+        - cloud_cover_low
+        - cloud_cover_mid
+        - cloud_cover_high
+        - wind_speed_10m
+        - shortwave_radiation
+      timezone: "Australia/Perth"
+      wind_speed_unit: "ms"
+    period_params: {start: start_date, end: end_date} # backfill: one request per year
+    daily_window_days: 7  # 7 day backfill in case data was not finalised
+    format: json
+    key: [timestamp]
+    schedule_awst: "09:00"
+    bronze_retention_days: 60
