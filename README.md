@@ -41,11 +41,10 @@ docker compose run --rm pipeline python -m pipeline.load
 To run without Docker install requirements.txt in a virtual environment and use the same commands (just without the docker prefixes).
 ## Planned
 ### Planned Additional Datasets
-- **Facilities**: The Facility name and System Size, in MW, of all Registered Facilities in the WEM.
 - **Facility SCADA:** the output of each facilities generator
 - **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines. Possible additional locations include:
 	- **Mid West Wind Cluster (3 points):**
-	    - **Geraldton / Walkaway:** `-28".918, 114.796` (Walkaway & Mumbida wind farms)
+	    - **Geraldton / Walkaway:** `-28.918, 114.796` (Walkaway & Mumbida wind farms)
 	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
 	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
 	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
