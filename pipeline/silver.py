@@ -55,11 +55,14 @@ def snake(name):
     return re.sub(r"[^0-9a-z]+", "_", name.strip().lower()).strip("_")
 
 def transform_to_silver(raw_path, silver_root, dataset, fmt, ts_col, key,
-                        ts_format=None, source_tz="Austral1111ia/Perth",
-                        json_path=None, rename=None):
+                        ts_format=None, source_tz="Australia/Perth",
+                        json_path=None, rename=None, ts_file_level=False):
     df = load_bronze_file(raw_path, fmt, json_path=json_path)
     df.columns = [snake(c) for c in df.columns]
     df = df.rename(columns=rename or {})
+    if ts_file_level:
+        # add 'extracted at' to every row in the facilities table
+        df[ts_col] = df[ts_col].ffill()
     df = normalize_timestamps(df, ts_col, ts_format, source_tz)
     df = add_year_partition(df, ts_col)
     return write_silver_parquet(df, silver_root, dataset, key)

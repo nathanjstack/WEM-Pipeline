@@ -8,7 +8,7 @@ AWST = timezone(timedelta(hours=8))
 
 def load_config(path="config/sources.yaml"):
     with open(path) as f:
-        return yaml.safe_load(f)
+        return yaml.safe_load(f)    
 
 def awst_today():
     return datetime.now(AWST).date()
@@ -32,13 +32,13 @@ def build_request(spec, period_start, end=None, today=None):
         day=period_start.day,
     )
     params = dict(spec.get("params") or {})
-    if "period_params" in spec: # range only needed for weather data currently
+    # earlier of the requested end or today (avoid requesting future data)
+    resolved_end = end or period_end(period_start, spec.get("period"), today=today)
+    if "period_params" in spec:  # range only needed for weather data currently
         names = spec["period_params"]
-        # uses whatever is earlier of specified end date or todays date (avoid requesting future info)
-        resolved_end = end or period_end(period_start, spec.get("period"), today=today) 
         params[names["start"]] = period_start.isoformat()
         params[names["end"]] = resolved_end.isoformat()
-    return url, params
+    return url, params, resolved_end
 
 
 def ingest(dataset_name, cfg=None, period_start=None, end=None, timeout=30, out_dir="data/bronze"):
@@ -46,27 +46,34 @@ def ingest(dataset_name, cfg=None, period_start=None, end=None, timeout=30, out_
     
     spec = config["datasets"][dataset_name]
     today = awst_today()
+    snapshot = spec.get("period") == "snapshot"
 
-    if period_start is None:
-        window = spec.get("daily_window_days")
-        if window:   # e.g. weather: last 7 days
-            period_start = today - timedelta(days=window)
-            end = end or today
-        else: # AEMO yearly files: current year
-            period_start = date(today.year, 1, 1)
+    if snapshot:
+        url, params = spec["url"], dict(spec.get("params") or {})
+    else:
+        if period_start is None:
+            window = spec.get("daily_window_days")
+            if window:   # e.g. weather: last 7 days
+                period_start = today - timedelta(days=window)
+                end = end or today
+            else: # AEMO yearly files: current year
+                period_start = date(today.year, 1, 1)
 
-    url, params = build_request(spec, period_start, end=end, today=today)
+        url, params, resolved_end = build_request(spec, period_start, end=end, today=today)
     response = requests.get(url, params=params, timeout=timeout)
     response.raise_for_status()
 
     out_path = Path(out_dir) / dataset_name
     out_path.mkdir(parents=True, exist_ok=True)
-    resolved_end = end or period_end(period_start, spec.get("period"), today=today)
     ext = spec.get("format") or ("json" if "json" in response.headers.get("Content-Type", "") else "csv")
-    filename = f"{dataset_name}_{period_start.isoformat()}_{resolved_end.isoformat()}.{ext}"
-    (out_path / filename).write_bytes(response.content)
 
-    file_path = out_path / filename
+    if snapshot:
+        label = datetime.now(AWST).strftime("%Y-%m-%dT%H%M%S")
+    else:
+        resolved_end = end or period_end(period_start, spec.get("period"), today=today)
+        label = f"{period_start.isoformat()}_{resolved_end.isoformat()}"
+
+    file_path = out_path / f"{dataset_name}_{label}.{ext}"
     file_path.write_bytes(response.content)
     return file_path
 

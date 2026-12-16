@@ -18,11 +18,12 @@ def get_engine():
     return create_engine(url)
 
 
-def load_dataset(name, engine):
+def load_dataset(name, spec, engine):
     """Read one silver dataset and copy it into a Postgres table."""
     df = pd.read_parquet(f"data/silver/{name}")
     # year is only a folder name, extracted_at is mostly empty, both can be removed
-    df = df.drop(columns=["year", "extracted_at"], errors="ignore")
+    drop = ["year"] + (["extracted_at"] if spec.get("ts_col") != "extracted_at" else [])
+    df = df.drop(columns=drop, errors="ignore")
     df.to_sql(
         name,
         engine,
@@ -43,10 +44,8 @@ def load_all():
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS raw"))
 
     config = load_config()
-    for name in config["datasets"]:
-        if name == "global": # not a dataset, global parameters
-            continue
-        rows = load_dataset(name, engine)
+    for name, spec in config["datasets"].items():
+        rows = load_dataset(name, spec, engine)
         print(f"loaded raw.{name}: {rows} rows")
 
 

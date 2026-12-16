@@ -19,6 +19,7 @@ def run_dataset(name: str, cfg: dict, period_start: date | None = None, end: dat
             source_tz=cfg["global"].get("timezone", "Australia/Perth"),
             json_path=ds_cfg.get("json_path"),
             rename=ds_cfg.get("rename"),
+            ts_file_level=ds_cfg.get("ts_file_level", False),
         )
 
 def main():
@@ -43,7 +44,9 @@ def main():
     failed = []
     for name in names:
         try:
-            if args.backfill:
+            if config["datasets"][name].get("period") == "snapshot":
+                run_dataset(name, config, silver=silver)   # always just "pull current"
+            elif args.backfill:
                 for y in range(history_start.year, awst_today().year + 1):
                     run_dataset(name, config, period_start=max(date(y, 1, 1), history_start), silver=silver)
             elif args.year:

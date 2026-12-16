@@ -77,3 +77,15 @@ datasets:
     rename: {time: timestamp}      # Open-Meteo calls it "time"
     ts_col: timestamp
     key: [timestamp]               # no ts_format: its timestamps are ISO
+
+  facilities:
+    url: https://data.wa.aemo.com.au/datafiles/post-facilities/facilities.csv
+    period: snapshot
+    format: csv
+    ts_col: extracted_at
+    ts_file_level: true
+    ts_format: "%Y-%m-%d %H:%M:%S"
+    key: [facility_code, extracted_at]
+    rename:
+      system_size_mw: system_size_mw
+      remaining_capacity_from_embedded_generator_mw: embedded_gen_capacity_mw
