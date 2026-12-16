@@ -45,7 +45,7 @@ To run without Docker install requirements.txt in a virtual environment and use 
 - **Facility SCADA:** the output of each facilities generator
 - **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines. Possible additional locations include:
 	- **Mid West Wind Cluster (3 points):**
-	    - **Geraldton / Walkaway:** `-28.918, 114.796` (Walkaway & Mumbida wind farms)
+	    - **Geraldton / Walkaway:** `-28".918, 114.796` (Walkaway & Mumbida wind farms)
 	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
 	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
 	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
@@ -62,3 +62,4 @@ To run without Docker install requirements.txt in a virtual environment and use 
 ## Considerations / Limitations
 * Currently the pipeline pulls full historical files every day (typically by year). A few of those on AEMO support data for just a day (possible even real time updates), which would be much more efficient.
 * Before any analysis or training is done, those values that have been replaced by AEMO must be flagged.
+* This currently pulls directly from AEMO Public Data URLs, but in future to avoid excessive traffic I intend to switch over to some API.
