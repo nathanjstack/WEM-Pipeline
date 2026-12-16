@@ -23,7 +23,7 @@ Known characteristics of the data:
 - AEMO's trading day runs 08:00 to 07:55, so each year's file starts at 08:00 on 1 January.
 - Market clearing prices have a small number of real gaps from AEMO (85 missing 5-minute intervals in 2026). These are left as is and not filled.
 - Rows with a `failure_reason` in the price data had their values replaced by AEMO.
-- Open-Meteo's archive blends reanalysis and model data, and hours later in the current day are forecasts. These are updated on later runs. (*See **Planned** for more information on how this may be changed.)*
+- Open-Meteo's archive blends reanalysis and model data, and hours later in the current day are forecasts. These are updated on later runs. 
 ## How to Run
 To run in Docker:
 ```zsh
@@ -43,7 +43,7 @@ To run without Docker install requirements.txt in a virtual environment and use 
 ### Planned Additional Datasets
 - **Facilities**: The Facility name and System Size, in MW, of all Registered Facilities in the WEM.
 - **Facility SCADA:** the output of each facilities generator
-- **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines
+- **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines.
 - **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
 ### Planned Additional Changes
 - dbt models: staging, a star schema, and a slowly changing dimension for facilities
