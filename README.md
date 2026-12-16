@@ -23,7 +23,8 @@ Known characteristics of the data:
 - AEMO's trading day runs 08:00 to 07:55, so each year's file starts at 08:00 on 1 January.
 - Market clearing prices have a small number of real gaps from AEMO (85 missing 5-minute intervals in 2026). These are left as is and not filled.
 - Rows with a `failure_reason` in the price data had their values replaced by AEMO.
-- Open-Meteo's archive blends reanalysis and model data, and hours later in the current day are forecasts. These are updated on later runs. 
+- Open-Meteo's archive blends model data with forecasts. Forecasted values are updated on later runs, but may be removed or changed to avoid accidental analysis with predicted weather data that has not been confirmed yet.
+- The ECMWF IFS weather model is being used for consistency, which was chosen over ERA5 due to having better resolution (coverage started in 2017, so this is not an issue.)
 ## How to Run
 To run in Docker:
 ```zsh

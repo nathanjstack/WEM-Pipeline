@@ -18,6 +18,8 @@ datasets:
 
   reference_trading_price:
     url: "https://data.wa.aemo.com.au/datafiles/reference-trading-price-csv/ReferenceTradingPrice-{year}.csv"
+    ## optional URL for datasets that offer daily updates
+    daily_url: "https://data.wa.aemo.com.au/public/market-data/wemde/referenceTradingPrice/current/ReferenceTradingPrice_{yyyy-mm-dd}.json" 
     period: year # validated through the website
     format: csv
     key: [trading_interval]
@@ -29,6 +31,8 @@ datasets:
 
   operational_demand_withdrawal:
     url: "https://data.wa.aemo.com.au/datafiles/operational-demand-withdrawal-csv/OperationalDemandWithdrawal-{year}.csv"
+    daily_url: https://data.wa.aemo.com.au/public/market-data/wemde/operationalDemandWithdrawal/dailyFiles/OperationalDemandAndWithdrawal_{yyyy-mm-dd}.json    # incremental runs
+    daily_lookback_days: 3
     period: year
     format: csv
     key: [dispatch_interval]
@@ -55,6 +59,7 @@ datasets:
     params:
       latitude: -31.94   # Perth Airport location data
       longitude: 115.96
+      models: ecmwf_ifs
       hourly: 
         - temperature_2m
         - apparent_temperature
