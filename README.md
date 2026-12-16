@@ -43,7 +43,15 @@ To run without Docker install requirements.txt in a virtual environment and use 
 ### Planned Additional Datasets
 - **Facilities**: The Facility name and System Size, in MW, of all Registered Facilities in the WEM.
 - **Facility SCADA:** the output of each facilities generator
-- **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines.
+- **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines. Possible additional locations include:
+	- **Mid West Wind Cluster (3 points):**
+	    - **Geraldton / Walkaway:** `-28.918, 114.796` (Walkaway & Mumbida wind farms)
+	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
+	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
+	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
+	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind—about 25 km southeast, which can see noticeable wind shear differences from the town site).
+	- **South Coast (1 point):**
+	    - **Albany:** `-35.060, 117.790` (Albany / Grasmere wind farms)
 - **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
 ### Planned Additional Changes
 - dbt models: staging, a star schema, and a slowly changing dimension for facilities
