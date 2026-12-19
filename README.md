@@ -61,6 +61,7 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 - pytest tests and GitHub Actions CI
 - Scheduled daily runs
 - Cloud storage for bronze and silver
+- Add docstrings to all functions
 
 ## Considerations / Limitations
 * Currently the pipeline pulls full historical files every day (typically by year). A few of those on AEMO support data for just a day (possible even real time updates), which would be much more efficient.
