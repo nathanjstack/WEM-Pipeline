@@ -54,7 +54,6 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 ## Planned
 ### Planned Additional Datasets
 - **Facility SCADA:** the output of each facilities generator
-- A real prediction model won't have tomorrow's observed weather at prediction time, only a forecast. If we train from observed weather and predict using forecasts, the model learns from cleaner inputs than it will ever get when it's used. This means that pulling from Open-Mateo historical forecasts and storing them separately will also be neccessary.
 - **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
 ### Planned Additional Changes
 - dbt models: staging, a star schema, and a slowly changing dimension for facilities
@@ -65,5 +64,6 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 - Add docstrings to all functions
 
 ## Considerations / Limitations
-* Currently the pipeline pulls full historical files every day (typically by year). A few of those on AEMO support data for just a day (possible even real time updates), which would be much more efficient.
+* Currently the pipeline pulls full historical files every day every run (typically by year). A few of those on AEMO support data for just the day, which would be much more efficient.
 * Before any analysis or training is done, those values that have been replaced by AEMO must be flagged.
+- A real prediction model won't have tomorrow's observed weather at prediction time, only a forecast. If we train from observed weather and predict using forecasts, the model learns from cleaner inputs than it will ever get when it's used. This means that pulling from Open-Mateo historical forecasts and storing them separately will also be neccessary.
