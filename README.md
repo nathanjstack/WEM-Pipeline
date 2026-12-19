@@ -64,5 +64,3 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 ## Considerations / Limitations
 * Currently the pipeline pulls full historical files every day (typically by year). A few of those on AEMO support data for just a day (possible even real time updates), which would be much more efficient.
 * Before any analysis or training is done, those values that have been replaced by AEMO must be flagged.
-* This currently pulls directly from AEMO Public Data URLs, but in future to avoid excessive traffic I intend to switch over to some API.
-* 
