@@ -15,6 +15,7 @@ Uses a medallion architecture, where in the bronze layer source files are saved 
 | Operational demand and withdrawal                         | AEMO       | 5 min    | Oct 2023 |
 | Estimated rooftop solar (DPV) generation                  | AEMO       | 5 min    | Oct 2023 |
 | Perth weather (temperature, wind, cloud, solar radiation) | Open-Meteo | 1 hour   | Oct 2023 
+
 Datasets, URLs, keys and timestamp formats are defined in `config/sources.yaml`, so adding a source needs no code changes.
 
 Known characteristics of the data:
