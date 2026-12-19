@@ -3,6 +3,27 @@ import calendar
 from pathlib import Path
 import requests
 import yaml
+import time
+
+def fetch(url, params, timeout=60, attempts=4):
+    """GET with retries: dropped connections, timeouts and 429/5xx get retried with backoff."""
+    for attempt in range(1, attempts + 1):
+        try:
+            response = requests.get(url, params=params, timeout=timeout)
+            if response.status_code in (429, 500, 502, 503, 504):
+                raise requests.HTTPError(f"HTTP {response.status_code}", response=response)
+            response.raise_for_status()
+            return response
+        except (requests.ConnectionError, requests.Timeout,
+                requests.exceptions.ChunkedEncodingError, requests.HTTPError) as e:
+            status = getattr(e.response, "status_code", None) if isinstance(e, requests.HTTPError) else None
+            if status and status not in (429, 500, 502, 503, 504):
+                raise                      # 404 etc: retrying won't help
+            if attempt == attempts:
+                raise
+            wait = 2 ** attempt            # 2, 4, 8 seconds
+            print(f"  retry {attempt}/{attempts - 1} in {wait}s: {e}")
+            time.sleep(wait)
 
 AWST = timezone(timedelta(hours=8))
 
@@ -38,6 +59,11 @@ def build_request(spec, period_start, end=None, today=None):
         names = spec["period_params"]
         params[names["start"]] = period_start.isoformat()
         params[names["end"]] = resolved_end.isoformat()
+
+    if "locations" in spec:
+        locs = spec["locations"]
+        params["latitude"] = ",".join(str(l["lat"]) for l in locs)
+        params["longitude"] = ",".join(str(l["lon"]) for l in locs)
     return url, params, resolved_end
 
 
@@ -60,7 +86,7 @@ def ingest(dataset_name, cfg=None, period_start=None, end=None, timeout=30, out_
                 period_start = date(today.year, 1, 1)
 
         url, params, resolved_end = build_request(spec, period_start, end=end, today=today)
-    response = requests.get(url, params=params, timeout=timeout)
+    response = fetch(url, params, timeout=timeout)
     response.raise_for_status()
 
     out_path = Path(out_dir) / dataset_name

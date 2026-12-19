@@ -14,7 +14,17 @@ Uses a medallion architecture, where in the bronze layer source files are saved 
 | Reference trading price                                   | AEMO       | 30 min   | Oct 2023 |
 | Operational demand and withdrawal                         | AEMO       | 5 min    | Oct 2023 |
 | Estimated rooftop solar (DPV) generation                  | AEMO       | 5 min    | Oct 2023 |
-| Perth weather (temperature, wind, cloud, solar radiation) | Open-Meteo | 1 hour   | Oct 2023 
+| Weather across numerous WA locations (temperature, wind, cloud, solar radiation) | Open-Meteo | 1 hour   | Oct 2023 
+
+- **Weather Locations:**
+	- **Mid West Wind Cluster (3 points):**
+	    - **Geraldton / Walkaway:** `-28.918, 114.796` (Walkaway & Mumbida wind farms)
+	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
+	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
+	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
+	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind—about 25 km southeast, which can see noticeable wind shear differences from the town site).
+	- **South Coast (1 point):**
+	    - **Albany:** `-35.060, 117.790` (Albany / Grasmere wind farms)
 
 Datasets, URLs, keys and timestamp formats are defined in `config/sources.yaml`, so adding a source needs no code changes.
 
@@ -44,15 +54,6 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 ## Planned
 ### Planned Additional Datasets
 - **Facility SCADA:** the output of each facilities generator
-- **More weather locations and data**: currently the only location used is Perth Airport, ideally we need locations for the main factories / areas. Also need more variation in heights for wind speeds to catch not only wind cooling down solar panels, but also for higher turbines. Possible additional locations include:
-	- **Mid West Wind Cluster (3 points):**
-	    - **Geraldton / Walkaway:** `-28.918, 114.796` (Walkaway & Mumbida wind farms)
-	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
-	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
-	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
-	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind—about 25 km southeast, which can see noticeable wind shear differences from the town site).
-	- **South Coast (1 point):**
-	    - **Albany:** `-35.060, 117.790` (Albany / Grasmere wind farms)
 - A real prediction model won't have tomorrow's observed weather at prediction time, only a forecast. If we train from observed weather and predict using forecasts, the model learns from cleaner inputs than it will ever get when it's used. This means that pulling from Open-Mateo historical forecasts and storing them separately will also be neccessary.
 - **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
 ### Planned Additional Changes

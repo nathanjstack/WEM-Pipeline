@@ -19,9 +19,10 @@ datasets:
   reference_trading_price:
     url: "https://data.wa.aemo.com.au/datafiles/reference-trading-price-csv/ReferenceTradingPrice-{year}.csv"
     ## optional URL for datasets that offer daily updates
-    daily_url: "https://data.wa.aemo.com.au/public/market-data/wemde/referenceTradingPrice/current/ReferenceTradingPrice_{yyyy-mm-dd}.json" 
+    daily_url: "https://data.wa.aemo.com.au/public/market-data/wemde/referenceTradingPrice/current/ReferenceTradingPrice_{date}.json" 
     period: year # validated through the website
     format: csv
+    daily_format: json
     key: [trading_interval]
     schedule_awst: "09:00" # file published 8:30 AM daily AWST
     refetch_closed_periods: false
@@ -31,10 +32,11 @@ datasets:
 
   operational_demand_withdrawal:
     url: "https://data.wa.aemo.com.au/datafiles/operational-demand-withdrawal-csv/OperationalDemandWithdrawal-{year}.csv"
-    daily_url: https://data.wa.aemo.com.au/public/market-data/wemde/operationalDemandWithdrawal/dailyFiles/OperationalDemandAndWithdrawal_{yyyy-mm-dd}.json    # incremental runs
+    daily_url: https://data.wa.aemo.com.au/public/market-data/wemde/operationalDemandWithdrawal/dailyFiles/OperationalDemandAndWithdrawal_{date}.json    # incremental runs
     daily_lookback_days: 3
     period: year
     format: csv
+    daily_format: json
     key: [dispatch_interval]
     schedule_awst: "10:30" # published 10 AM daily AWST
     bronze_retention_days: 60
@@ -53,35 +55,32 @@ datasets:
     ts_col: dispatch_interval
     ts_format: "%d/%m/%Y %H:%M:%S"
 
-  weather_perth:
+  weather:
     url: "https://archive-api.open-meteo.com/v1/archive"
     period: year
+    locations:
+      - {name: perth_airport, region: metro,     lat: -31.940, lon: 115.960}
+      - {name: walkaway,      region: mid_west,  lat: -28.918, lon: 114.796}
+      - {name: warradarge,    region: mid_west,  lat: -29.970, lon: 115.360}
+      - {name: badgingarra,   region: mid_west,  lat: -30.380, lon: 115.510}
+      - {name: merredin,      region: wheatbelt, lat: -31.545, lon: 118.230}
+      - {name: collgar,       region: wheatbelt, lat: -31.660, lon: 118.460}
+      - {name: albany,        region: south,     lat: -35.060, lon: 117.790}
     params:
-      latitude: -31.94   # Perth Airport location data
-      longitude: 115.96
       models: ecmwf_ifs
-      hourly: 
-        - temperature_2m
-        - apparent_temperature
-        - wind_speed_100m
-        - cloud_cover_low
-        - cloud_cover_mid
-        - cloud_cover_high
-        - wind_speed_10m
-        - shortwave_radiation
+      hourly: [temperature_2m, apparent_temperature, wind_speed_10m, wind_speed_100m,
+               cloud_cover_low, cloud_cover_mid, cloud_cover_high, shortwave_radiation]
       timezone: "Australia/Perth"
       wind_speed_unit: "ms"
     period_params: {start: start_date, end: end_date} # backfill: one request per year
-    daily_window_days: 7  # 7 day backfill in case data was not finalised
+    daily_window_days: 3
     format: json
-    key: [timestamp]
+    json_path: hourly
     schedule_awst: "09:00"
     bronze_retention_days: 60
-    weather_perth:
-    json_path: hourly
     rename: {time: timestamp}      # Open-Meteo calls it "time"
     ts_col: timestamp
-    key: [timestamp]               # no ts_format: its timestamps are ISO
+    key: [location, timestamp]    # no ts_format: its timestamps are ISO
 
   facilities:
     url: https://data.wa.aemo.com.au/datafiles/post-facilities/facilities.csv
@@ -92,5 +91,4 @@ datasets:
     ts_format: "%Y-%m-%d %H:%M:%S"
     key: [facility_code, extracted_at]
     rename:
-      system_size_mw: system_size_mw
       remaining_capacity_from_embedded_generator_mw: embedded_gen_capacity_mw

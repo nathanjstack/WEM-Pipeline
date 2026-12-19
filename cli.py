@@ -20,6 +20,7 @@ def run_dataset(name: str, cfg: dict, period_start: date | None = None, end: dat
             json_path=ds_cfg.get("json_path"),
             rename=ds_cfg.get("rename"),
             ts_file_level=ds_cfg.get("ts_file_level", False),
+            locations=ds_cfg.get("locations"),
         )
 
 def main():
@@ -42,22 +43,26 @@ def main():
 
     names = list(config["datasets"]) if args.all else [args.dataset]
     failed = []
+    
     for name in names:
-        try:
-            if config["datasets"][name].get("period") == "snapshot":
-                run_dataset(name, config, silver=silver)   # always just "pull current"
-            elif args.backfill:
-                for y in range(history_start.year, awst_today().year + 1):
-                    run_dataset(name, config, period_start=max(date(y, 1, 1), history_start), silver=silver)
-            elif args.year:
-                run_dataset(name, config, period_start=date(args.year, 1, 1), silver=silver)
-            else:
-                run_dataset(name, config, period_start=args.start, end=args.end, silver=silver)
-        except Exception as e:
-            print(f"FAILED {name}: {e}")
-            failed.append(name)
-    if failed:
-        raise SystemExit(1) # non-zero exit so a scheduler sees the failure
+        spec = config["datasets"][name]
+        if spec.get("period") == "snapshot":
+            jobs = [dict()]
+        elif args.backfill:
+            jobs = [dict(period_start=max(date(y, 1, 1), history_start))
+                    for y in range(history_start.year, awst_today().year + 1)]
+        elif args.year:
+            jobs = [dict(period_start=date(args.year, 1, 1))]
+        else:
+            jobs = [dict(period_start=args.start, end=args.end)]
+
+        for job in jobs:
+            try:
+                run_dataset(name, config, silver=silver, **job)
+            except Exception as e:
+                label = job.get("period_start") or "current"
+                print(f"FAILED {name} {label}: {e}")
+                failed.append(f"{name} {label}")
 
 if __name__ == "__main__":
     main()

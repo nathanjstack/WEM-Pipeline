@@ -2,18 +2,21 @@ from pathlib import Path
 import pandas as pd
 import json, re
 
-def load_bronze_file(raw_path, fmt, json_path=None):
-    '''
-    Handle bronze files of different formats, and also for weather data which is stored under hourly JSON 
-    '''
+def load_bronze_file(raw_path, fmt, json_path=None, locations=None):
     if fmt == "csv":
-        return pd.read_csv(raw_path, low_memory=False)   # low_memory: Extracted At only has a value on row 1
+        return pd.read_csv(raw_path, low_memory=False)
     if fmt == "json":
         with open(raw_path) as f:
             data = json.load(f)
-        if json_path:
-            data = data[json_path]        # e.g. "hourly"
-        return pd.DataFrame(data)         # dict of equal-length lists -> table
+        blocks = data if isinstance(data, list) else [data] 
+        frames = []
+        for i, block in enumerate(blocks):
+            part = pd.DataFrame(block[json_path] if json_path else block)
+            if locations:
+                part["location"] = locations[i]["name"] 
+                part["region"] = locations[i]["region"]
+            frames.append(part)
+        return pd.concat(frames, ignore_index=True)
     raise ValueError(f"Unsupported format: {fmt}")
 
 def normalize_timestamps(df, ts_col, ts_format=None, source_tz="Australia/Perth"):
@@ -50,19 +53,24 @@ def write_silver_parquet(df, silver_root, dataset, key, partition_col="year"):
 
 def snake(name): 
     '''
-    Convert names to snake case (e.g Estimated DPV Generation (MW) -> estimated_dpv_generation_mw)
+    Convert names to snake case ( e.g Estimated DPV Generation (MW) -> estimated_dpv_generation_mw )
     '''
     return re.sub(r"[^0-9a-z]+", "_", name.strip().lower()).strip("_")
 
 def transform_to_silver(raw_path, silver_root, dataset, fmt, ts_col, key,
                         ts_format=None, source_tz="Australia/Perth",
-                        json_path=None, rename=None, ts_file_level=False):
-    df = load_bronze_file(raw_path, fmt, json_path=json_path)
+                        json_path=None, rename=None, ts_file_level=False,
+                        locations=None):
+    df = load_bronze_file(raw_path, fmt, json_path=json_path, locations=locations)
     df.columns = [snake(c) for c in df.columns]
     df = df.rename(columns=rename or {})
     if ts_file_level:
-        # add 'extracted at' to every row in the facilities table
-        df[ts_col] = df[ts_col].ffill()
+        # for file level timestamps (such as facilities), keep the extracted at column and expand to all rows
+        df[ts_col] = df[ts_col].replace(r"^\s*$", pd.NA, regex=True).ffill()
+    elif ts_col != "extracted_at":
+        # AEMO writes extracted_at on one row per file, can drop it and instead track which bronze file it belongs to
+        df = df.drop(columns=["extracted_at"], errors="ignore")
+    df["source_file"] = Path(raw_path).name
     df = normalize_timestamps(df, ts_col, ts_format, source_tz)
     df = add_year_partition(df, ts_col)
     return write_silver_parquet(df, silver_root, dataset, key)
