@@ -39,7 +39,7 @@ docker compose run --rm pipeline python cli.py --all --backfill
 docker compose run --rm pipeline python -m pipeline.load
 ```
 
-To run without Docker install requirements.txt in a virtual environment and use the same commands (just without the docker prefixes).
+To run without Docker install `requirements.txt` in a virtual environment and use the same commands (just without the docker prefixes).
 ## Planned
 ### Planned Additional Datasets
 - **Facility SCADA:** the output of each facilities generator
@@ -52,14 +52,17 @@ To run without Docker install requirements.txt in a virtual environment and use 
 	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind—about 25 km southeast, which can see noticeable wind shear differences from the town site).
 	- **South Coast (1 point):**
 	    - **Albany:** `-35.060, 117.790` (Albany / Grasmere wind farms)
+- A real prediction model won't have tomorrow's observed weather at prediction time, only a forecast. If we train from observed weather and predict using forecasts, the model learns from cleaner inputs than it will ever get when it's used. This means that pulling from Open-Mateo historical forecasts and storing them separately will also be neccessary.
 - **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
 ### Planned Additional Changes
 - dbt models: staging, a star schema, and a slowly changing dimension for facilities
-- Removing Open-Mateo forecast data / marking it as forecast only (in the case that we want to train a model on it and accidentally train it on incorrect weather data)
+- Marking when Open-Mateo data is forecast only / creating a separate table just for forecast data
 - pytest tests and GitHub Actions CI
 - Scheduled daily runs
 - Cloud storage for bronze and silver
+
 ## Considerations / Limitations
 * Currently the pipeline pulls full historical files every day (typically by year). A few of those on AEMO support data for just a day (possible even real time updates), which would be much more efficient.
 * Before any analysis or training is done, those values that have been replaced by AEMO must be flagged.
 * This currently pulls directly from AEMO Public Data URLs, but in future to avoid excessive traffic I intend to switch over to some API.
+* 
