@@ -22,7 +22,7 @@ Uses a medallion architecture, where in the bronze layer source files are saved 
 	    - **Warradarge / Yandin:** `-29.970, 115.360` (Captures Warradarge Stages 1 & 2 and Yandin—the single highest-concentration wind zone in WA)
 	    - **Badgingarra:** `-30.380, 115.510` (Badgingarra & Emu Downs wind farms)
 	- **Eastern Wheatbelt Dual-Hub (1–2 points):**
-	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind—about 25 km southeast, which can see noticeable wind shear differences from the town site).
+	    - **Merredin Solar / Collgar Wind:** `-31.545, 118.230` (Merredin Solar) and `-31.660, 118.460` (Collgar Wind, about 25 km southeast, which can see noticeable wind shear differences from the town site).
 	- **South Coast (1 point):**
 	    - **Albany:** `-35.060, 117.790` (Albany / Grasmere wind farms)
 
