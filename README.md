@@ -54,7 +54,7 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 ## Planned
 ### Planned Additional Datasets
 - **Facility SCADA:** the output of each facilities generator
-- **Real-time outages and market advisories**: explain price spikes (such as a unit going offline). Updates every 30 minutes in a singular CSV file, which is why it has not yet been added.
+- **Real-time outages and market advisories**: explain price spikes. Updates every 30 minutes in a singular CSV file, which is why it has not yet been added. 
 ### Planned Additional Changes
 - dbt models: staging, a star schema, and a slowly changing dimension for facilities
 - Marking when Open-Mateo data is forecast only / creating a separate table just for forecast data
@@ -62,6 +62,7 @@ To run without Docker install `requirements.txt` in a virtual environment and us
 - Scheduled daily runs
 - Cloud storage for bronze and silver
 - Add docstrings to all functions
+- Add pruning for old unneeded bronze files after a certain amount of time to save storage
 
 ## Considerations / Limitations
 * Currently the pipeline pulls full historical files every day every run (typically by year). A few of those on AEMO support data for just the day, which would be much more efficient.

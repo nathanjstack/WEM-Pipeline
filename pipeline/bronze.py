@@ -4,6 +4,7 @@ from pathlib import Path
 import requests
 import yaml
 import time
+import pandas as pd
 
 def fetch(url, params, timeout=60, attempts=4):
     """GET with retries: dropped connections, timeouts and 429/5xx get retried with backoff."""
@@ -29,7 +30,16 @@ AWST = timezone(timedelta(hours=8))
 
 def load_config(path="config/sources.yaml"):
     with open(path) as f:
-        return yaml.safe_load(f)    
+        return yaml.safe_load(f)  
+
+def last_silver_date(config, dataset_name):
+    """Latest timestamp date in silver for this dataset, or None if there is none yet."""
+    path = Path(config["global"]["silver_dir"]) / dataset_name
+    if not path.exists():
+        return None
+    ts_col = config["datasets"][dataset_name]["ts_col"]
+    df = pd.read_parquet(path, columns=[ts_col])
+    return df[ts_col].max().date() if len(df) else None  
 
 def awst_today():
     return datetime.now(AWST).date()
@@ -79,8 +89,11 @@ def ingest(dataset_name, cfg=None, period_start=None, end=None, timeout=30, out_
     else:
         if period_start is None:
             window = spec.get("daily_window_days")
-            if window:   # e.g. weather: last 7 days
+            if window:  # e.g. weather: last N days, or from the last silver timestamp if older
                 period_start = today - timedelta(days=window)
+                last = last_silver_date(config, dataset_name)
+                if last and last < period_start:
+                    period_start = last          # catch up after missed runs
                 end = end or today
             else: # AEMO yearly files: current year
                 period_start = date(today.year, 1, 1)
